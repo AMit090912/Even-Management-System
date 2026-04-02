@@ -1,0 +1,161 @@
+{# ============================================================
+   File : templates/register.html  –  Event Registration Form
+   ============================================================ #}
+{% extends "base.html" %}
+{% block title %}EventHub · Register{% endblock %}
+
+{% block content %}
+
+<section class="page-hero page-hero--register">
+  <div class="container">
+    <h1>Register for an Event</h1>
+    <p>Fill in the form below and secure your spot in seconds.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container form-container">
+
+    <div class="form-card">
+      <form id="regForm" action="{{ url_for('register') }}" method="POST" novalidate>
+
+        <div class="form-group">
+          <label for="name">Full Name <span class="req">*</span></label>
+          <input type="text" id="name" name="name" placeholder="e.g. Arjun Sharma"
+                 autocomplete="name" />
+          <span class="field-error" id="err-name"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="you@college.edu"
+                   autocomplete="email" />
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number"
+                   autocomplete="tel" maxlength="13" />
+            <span class="field-error" id="err-phone"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="event_id">Select Event <span class="req">*</span></label>
+            <select id="event_id" name="event_id">
+              <option value="">— Choose an event —</option>
+              {% for ev in events %}
+              <option value="{{ ev.id }}"
+                {% if selected_event == ev.id %}selected{% endif %}>
+                {{ ev.name }} ({{ ev.date | fmtdate }})
+              </option>
+              {% endfor %}
+            </select>
+            <span class="field-error" id="err-event"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="tickets">Number of Tickets <span class="req">*</span></label>
+            <input type="number" id="tickets" name="tickets" min="1" max="10" value="1" />
+            <span class="field-error" id="err-tickets"></span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+          Confirm Registration
+        </button>
+      </form>
+    </div><!-- /form-card -->
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Client-side validation (Task 4) ──────────────────────────────────────────
+(function () {
+  const form    = document.getElementById("regForm");
+  const fields  = {
+    name:    document.getElementById("name"),
+    email:   document.getElementById("email"),
+    phone:   document.getElementById("phone"),
+    event:   document.getElementById("event_id"),
+    tickets: document.getElementById("tickets"),
+  };
+
+  function setErr(id, msg) {
+    const el = document.getElementById("err-" + id);
+    if (el) {
+      el.textContent = msg;
+      const input = fields[id === "event" ? "event" : id];
+      if (input) input.classList.toggle("input-error", !!msg);
+    }
+  }
+
+  function clearErrs() {
+    ["name", "email", "phone", "event", "tickets"].forEach(k => setErr(k, ""));
+  }
+
+  // Real-time clearing
+  Object.values(fields).forEach(el => {
+    if (el) el.addEventListener("input", clearErrs);
+  });
+
+  form.addEventListener("submit", function (e) {
+    clearErrs();
+    let valid = true;
+
+    const name = fields.name.value.trim();
+    if (!name) {
+      setErr("name", "Full name cannot be empty.");
+      valid = false;
+    } else if (name.length < 3) {
+      setErr("name", "Name must be at least 3 characters.");
+      valid = false;
+    }
+
+    const email = fields.email.value.trim();
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+      setErr("email", "Email address is required.");
+      valid = false;
+    } else if (!emailRe.test(email)) {
+      setErr("email", "Enter a valid email (e.g. you@email.com).");
+      valid = false;
+    }
+
+    const phone = fields.phone.value.replace(/\D/g, "");
+    if (!phone) {
+      setErr("phone", "Phone number is required.");
+      valid = false;
+    } else if (phone.length < 10) {
+      setErr("phone", "Phone must be at least 10 digits.");
+      valid = false;
+    }
+
+    if (!fields.event.value) {
+      setErr("event", "Please select an event.");
+      valid = false;
+    }
+
+    const tickets = parseInt(fields.tickets.value, 10);
+    if (isNaN(tickets) || tickets < 1 || tickets > 10) {
+      setErr("tickets", "Tickets must be between 1 and 10.");
+      valid = false;
+    }
+
+    if (!valid) {
+      e.preventDefault();
+      // scroll to first error
+      const firstErr = form.querySelector(".input-error");
+      if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+})();
+</script>
+{% endblock %}

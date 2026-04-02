@@ -1,0 +1,73 @@
+{# ============================================================
+   File : templates/admin_edit.html  –  Edit an existing event
+   ============================================================ #}
+{% extends "base.html" %}
+{% block title %}EventHub · Edit Event{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--admin">
+  <div class="container">
+    <h1>Edit Event</h1>
+    <p>Update the details below and save your changes.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="admin-block">
+      <h2 class="admin-block-title">✏️ Editing: {{ event.name }}</h2>
+      <form action="{{ url_for('admin_edit', event_id=event.id) }}" method="POST" class="admin-form">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Event Name <span class="req">*</span></label>
+            <input type="text" name="name" value="{{ event.name }}" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category">
+              {% for cat in categories %}
+              <option {% if cat == event.category %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="date" value="{{ event.date }}" />
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" name="time" value="{{ event.time }}" />
+          </div>
+          <div class="form-group">
+            <label>Capacity</label>
+            <input type="number" name="capacity" value="{{ event.capacity }}" min="1" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Venue</label>
+          <input type="text" name="venue" value="{{ event.venue }}" />
+        </div>
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" name="image" value="{{ event.image }}" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" rows="4">{{ event.description }}</textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="{{ url_for('admin') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

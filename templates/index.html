@@ -1,0 +1,117 @@
+{# ============================================================
+   File : templates/index.html  –  Landing / Home page
+   ============================================================ #}
+{% extends "base.html" %}
+{% block title %}EventHub · Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ──────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Campus · Community · Culture</p>
+    <h1 class="hero-headline">
+      Discover &amp; Attend<br />
+      <span class="hero-accent">Amazing Events</span>
+    </h1>
+    <p class="hero-sub">
+      Browse workshops, fests, sports days, and cultural nights —
+      all in one place. Register in seconds.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('events') }}" class="btn btn-primary btn-lg">Browse Events</a>
+      <a href="{{ url_for('register') }}" class="btn btn-ghost btn-lg">Register Now</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span>{{ events|length if events is defined else 6 }}+</span><label>Events</label></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span>1,500+</span><label>RSVPs</label></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span>100%</span><label>Free Entry</label></div>
+    </div>
+  </div>
+  <div class="hero-graphic" aria-hidden="true">
+    <div class="hg-ring hg-ring--1"></div>
+    <div class="hg-ring hg-ring--2"></div>
+    <div class="hg-ring hg-ring--3"></div>
+    <div class="hg-dot hg-dot--1"></div>
+    <div class="hg-dot hg-dot--2"></div>
+  </div>
+</section>
+
+<!-- ── Upcoming Events Strip ─────────────────────────────────── -->
+<section class="section upcoming-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Upcoming Events</h2>
+      <a href="{{ url_for('events') }}" class="view-all">View all →</a>
+    </div>
+
+    <div class="cards-grid">
+      {% for ev in upcoming %}
+      <article class="event-card">
+        <figure class="card-fig">
+          <img src="{{ ev.image }}" alt="{{ ev.name }}" loading="lazy" />
+          <span class="card-badge">{{ ev.category }}</span>
+        </figure>
+        <div class="card-body">
+          <h3 class="card-title">{{ ev.name }}</h3>
+          <ul class="card-meta">
+            <li>📅 {{ ev.date | fmtdate }}  &nbsp;⏰ {{ ev.time }}</li>
+            <li>📍 {{ ev.venue }}</li>
+          </ul>
+          <p class="card-desc">{{ ev.description[:120] }}…</p>
+          <div class="card-footer">
+            <div class="rsvp-bar" title="{{ ev.rsvp }} / {{ ev.capacity }} RSVPs">
+              <div class="rsvp-fill" style="width: {{ [((ev.rsvp / ev.capacity) * 100)|int, 100]|min }}%"></div>
+            </div>
+            <span class="rsvp-label">{{ ev.rsvp }}/{{ ev.capacity }} seats</span>
+            <a href="{{ url_for('register', event_id=ev.id) }}" class="btn btn-primary btn-sm">Register</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Features Strip ────────────────────────────────────────── -->
+<section class="section features-section">
+  <div class="container">
+    <h2 class="section-center-title">Why EventHub?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🗓️</div>
+        <h3>All Events, One Place</h3>
+        <p>Tech, cultural, sports, workshops — every campus event in a single, searchable portal.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Registration</h3>
+        <p>Fill a short form, get a confirmation, and you're in. No queues, no paperwork.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔔</div>
+        <h3>Live RSVP Counter</h3>
+        <p>See exactly how many seats are left before you commit. Never miss out again.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Admin Control</h3>
+        <p>Organisers get a dedicated panel to add, edit, or remove events at any time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Banner ─────────────────────────────────────────────── -->
+<section class="cta-banner">
+  <div class="container">
+    <h2>Ready to join the action?</h2>
+    <p>Hundreds of students have already registered. Don't be left out.</p>
+    <a href="{{ url_for('events') }}" class="btn btn-primary btn-lg">Explore Events</a>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,103 @@
+{# ============================================================
+   File : templates/events.html  –  Events listing page
+   ============================================================ #}
+{% extends "base.html" %}
+{% block title %}EventHub · All Events{% endblock %}
+
+{% block content %}
+
+<section class="page-hero page-hero--events">
+  <div class="container">
+    <h1>All Events</h1>
+    <p>Discover and register for everything happening on campus.</p>
+
+    <!-- Live search (Task 6) -->
+    <div class="search-bar">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search by name, venue, or keyword…"
+        autocomplete="off"
+      />
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Category filter pills (Task 6) -->
+    <div class="filter-bar" id="filterBar">
+      <a href="{{ url_for('events') }}"
+         class="filter-pill {% if selected_category == 'all' %}active{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="{{ url_for('events', category=cat) }}"
+         class="filter-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- Event grid -->
+    <div class="cards-grid" id="eventsGrid">
+      {% for ev in events %}
+      <article class="event-card" data-name="{{ ev.name|lower }}" data-venue="{{ ev.venue|lower }}" data-desc="{{ ev.description|lower }}">
+        <figure class="card-fig">
+          <img src="{{ ev.image }}" alt="{{ ev.name }}" loading="lazy" />
+          <span class="card-badge">{{ ev.category }}</span>
+        </figure>
+        <div class="card-body">
+          <h3 class="card-title">{{ ev.name }}</h3>
+          <ul class="card-meta">
+            <li>📅 {{ ev.date | fmtdate }}  &nbsp;⏰ {{ ev.time }}</li>
+            <li>📍 {{ ev.venue }}</li>
+          </ul>
+          <p class="card-desc">{{ ev.description[:130] }}…</p>
+          <div class="card-footer">
+            <div>
+              <div class="rsvp-bar" title="{{ ev.rsvp }}/{{ ev.capacity }} RSVPs">
+                <div class="rsvp-fill" style="width: {{ [((ev.rsvp / ev.capacity) * 100)|int, 100]|min }}%"></div>
+              </div>
+              <span class="rsvp-label">{{ ev.rsvp }} / {{ ev.capacity }} seats taken</span>
+            </div>
+            <a href="{{ url_for('register', event_id=ev.id) }}" class="btn btn-primary btn-sm">Register</a>
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state">
+        <p>No events found for this category yet.</p>
+        <a href="{{ url_for('events') }}" class="btn btn-ghost btn-sm">Clear Filter</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p id="noResults" class="no-results hidden">No events match your search.</p>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live search — no page reload (Task 6)
+  const searchInput = document.getElementById("searchInput");
+  const grid        = document.getElementById("eventsGrid");
+  const noResults   = document.getElementById("noResults");
+
+  searchInput.addEventListener("input", function () {
+    const q = this.value.toLowerCase().trim();
+    let found = 0;
+
+    grid.querySelectorAll(".event-card").forEach(card => {
+      const name  = card.dataset.name  || "";
+      const venue = card.dataset.venue || "";
+      const desc  = card.dataset.desc  || "";
+      const match = !q || name.includes(q) || venue.includes(q) || desc.includes(q);
+      card.style.display = match ? "" : "none";
+      if (match) found++;
+    });
+
+    noResults.classList.toggle("hidden", found > 0);
+  });
+</script>
+{% endblock %}

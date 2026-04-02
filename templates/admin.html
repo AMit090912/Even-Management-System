@@ -1,0 +1,149 @@
+{# ============================================================
+   File : templates/admin.html  –  Admin Panel
+   ============================================================ #}
+{% extends "base.html" %}
+{% block title %}EventHub · Admin Panel{% endblock %}
+
+{% block content %}
+
+<section class="page-hero page-hero--admin">
+  <div class="container">
+    <h1>Admin Panel</h1>
+    <p>Manage events, view registrations, and keep the portal up to date.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <!-- ── Add Event Form ──────────────────────────────────────── -->
+    <div class="admin-block">
+      <h2 class="admin-block-title">➕ Add New Event</h2>
+      <form action="{{ url_for('admin_add') }}" method="POST" class="admin-form">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Event Name <span class="req">*</span></label>
+            <input type="text" name="name" placeholder="e.g. Annual Science Fair" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category">
+              <option value="">— Select —</option>
+              {% for cat in ["Technology","Cultural","Sports","Workshop","Business","Arts"] %}
+              <option>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date <span class="req">*</span></label>
+            <input type="date" name="date" required />
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" name="time" />
+          </div>
+          <div class="form-group">
+            <label>Capacity</label>
+            <input type="number" name="capacity" value="100" min="1" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Venue <span class="req">*</span></label>
+          <input type="text" name="venue" placeholder="e.g. Main Auditorium" required />
+        </div>
+
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" name="image" placeholder="https://…" />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" rows="3" placeholder="Brief event description…"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Event</button>
+      </form>
+    </div>
+
+    <!-- ── Events Table ────────────────────────────────────────── -->
+    <div class="admin-block">
+      <h2 class="admin-block-title">📋 All Events ({{ events|length }})</h2>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Venue</th>
+              <th>RSVPs</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ev in events %}
+            <tr>
+              <td><strong>{{ ev.name }}</strong></td>
+              <td><span class="badge-cat">{{ ev.category }}</span></td>
+              <td>{{ ev.date | fmtdate }}</td>
+              <td>{{ ev.venue }}</td>
+              <td>
+                <span class="rsvp-tag {% if ev.rsvp >= ev.capacity %}rsvp-full{% endif %}">
+                  {{ ev.rsvp }}/{{ ev.capacity }}
+                </span>
+              </td>
+              <td class="action-cell">
+                <a href="{{ url_for('admin_edit', event_id=ev.id) }}" class="btn btn-sm btn-ghost">Edit</a>
+                <form action="{{ url_for('admin_delete', event_id=ev.id) }}" method="POST"
+                      style="display:inline"
+                      onsubmit="return confirm('Delete {{ ev.name }}? This cannot be undone.')">
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Registrations Table ─────────────────────────────────── -->
+    <div class="admin-block">
+      <h2 class="admin-block-title">🎫 Registrations ({{ registrations|length }})</h2>
+      {% if registrations %}
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Event</th><th>Tickets</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for r in registrations %}
+            {% set ev = namespace(name='Unknown') %}
+            {% for e in events %}{% if e.id == r.event_id %}{% set ev.name = e.name %}{% endif %}{% endfor %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ r.name }}</td>
+              <td>{{ r.email }}</td>
+              <td>{{ r.phone }}</td>
+              <td>{{ ev.name }}</td>
+              <td>{{ r.tickets }}</td>
+              <td>{{ r.registered_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-note">No registrations yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
